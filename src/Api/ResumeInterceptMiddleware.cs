@@ -144,18 +144,23 @@ public class ResumeInterceptMiddleware
             DtoOptions = dtoOptions,
         }).ToList();
 
-        // 2. Next Up: optionally skip series that already have an in-progress episode
+        // 2. Next Up: optionally skip series that already have an in-progress episode.
+        // With OneEntryPerSeries the newest entry per series wins later, so a stale in-progress episode
+        // does not hide a Next Up episode that was reached more recently.
         var seriesIdsInContinueWatching = continueWatchingItems
             .OfType<Episode>()
             .Select(episode => episode.SeriesId)
             .Where(seriesId => seriesId != Guid.Empty)
             .ToHashSet();
 
+        var hideNextUpForSeriesInProgress =
+            pluginConfiguration.HideNextUpForSeriesInProgress && !pluginConfiguration.OneEntryPerSeries;
+
         var nextUpItems = tvSeriesManager.GetNextUp(
                 new NextUpQuery { User = user, Limit = maximumItemsPerSource, EnableTotalRecordCount = false },
                 dtoOptions)
             .Items
-            .Where(item => !pluginConfiguration.HideNextUpForSeriesInProgress
+            .Where(item => !hideNextUpForSeriesInProgress
                            || item is not Episode nextUpCandidate
                            || !seriesIdsInContinueWatching.Contains(nextUpCandidate.SeriesId))
             .ToList();

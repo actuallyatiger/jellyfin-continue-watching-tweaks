@@ -37,6 +37,8 @@ A series is tracked by its `SeriesId`. If an episode from a given series is alre
 
 With `OneEntryPerSeries` enabled (the default), the merged list is also reduced to a single entry per series. Several episodes of one series can be in progress at once, for example after skipping ahead. Only the entry with the most recent sort date is kept.
 
+While it is enabled, Next Up entries are no longer dropped up front for series that have an in-progress episode. The single kept entry is chosen by date instead, so a Next Up episode reached after an old paused one replaces it, and a paused episode newer than the last finished one still wins.
+
 ## UserData Handling
 
 Next Up items have their `PlaybackPositionTicks` and `PlayedPercentage` explicitly zeroed in the response. This prevents clients from rendering a fake progress bar on episodes that haven't been started yet.
